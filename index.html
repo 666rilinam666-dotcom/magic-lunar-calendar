@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Мини лунный календарь</title>
+  <style>
+    :root {
+      --gold: #f5c542;
+      --gold-soft: #ffdf76;
+      --blue-deep: #020818;
+      --blue-soft: #0c2447;
+      --silver: #d7dde8;
+      --violet: #7f5af0;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #2b4a7a, #020818 55%, #000000 100%),
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 10px);
+      color: #f5f5f5;
+    }
+
+    .app {
+      position: relative;
+      margin-top: 60px;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px 24px 30px;
+      border-radius: 22px;
+      background: radial-gradient(circle at top left, rgba(255,255,255,0.08), rgba(0,0,0,0.88));
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(215, 221, 232, 0.6);
+      overflow: hidden;
+    }
+
+    /* Сакральная геометрия */
+    .app::before,
+    .app::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(192, 209, 255, 0.3);
+      pointer-events: none;
+    }
+
+    .app::before {
+      width: 280px;
+      height: 280px;
+      top: -160px;
+      right: -80px;
+      box-shadow: 0 0 30px rgba(192, 209, 255, 0.3);
+    }
+
+    .app::after {
+      width: 200px;
+      height: 200px;
+      bottom: -130px;
+      left: -40px;
+      box-shadow: 0 0 25px rgba(192, 209, 255, 0.25);
+    }
+
+    .app-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-block {
+      flex: 1;
+    }
+
+    .title {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.84;
+    }
+
+    .moon-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 1px solid rgba(215, 221, 232, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      background:
+        radial-gradient(circle at 30% 30%, #ffffff, #fffae0 45%, #f5c542 80%, transparent 100%);
+      box-shadow:
+        0 0 18px rgba(245, 197, 66, 0.8),
+        0 0 45px rgba(192, 209, 255, 0.6);
+    }
+
+    .card {
+      border-radius: 16px;
+      padding: 12px 14px 14px;
+      background: rgba(3, 10, 40, 0.85);
+      border: 1px solid rgba(215, 221, 232, 0.4);
+      margin-bottom: 12px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .card-header {
+      font-size: 13px;
+      opacity: 0.78;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .date-value {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input-row input[type="date"] {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(215, 221, 232, 0.55);
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input-row button {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--silver), #ffffff);
+      color: #101322;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .input-row button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid rgba(215, 221, 232, 0.5);
+      background: rgba(3, 10, 40, 0.9);
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      background: transparent;
+      color: #e0e5ff;
+      opacity: 0.7;
+      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--violet), var(--silver));
+      color: #101322;
+      opacity: 1;
+    }
+
+    .lunar-main {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .lunar-day {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--gold-soft);
+      text-shadow: 0 0 12px rgba(245, 197, 66, 0.6);
+    }
+
+    .lunar-phase {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .lunar-note {
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0.96;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(215, 221, 232, 0.5);
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 6px;
+      background: radial-gradient(circle at center, rgba(192, 209, 255, 0.16), transparent);
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--violet);
+      box-shadow: 0 0 6px rgba(127,90,240,0.8);
+    }
+
+    /* Рекомендации */
+    .filter-toggle {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid rgba(215, 221, 232, 0.5);
+      background: rgba(3, 10, 40, 0.9);
+      gap: 2px;
+    }
+
+    .filter-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+      background: transparent;
+      color: #dde3ff;
+      opacity: 0.7;
+      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .filter-btn.active {
+      background: radial-gradient(circle at center, rgba(215, 221, 232, 0.9), rgba(192, 209, 255, 0.2));
+      color: #101322;
+      opacity: 1;
+    }
+
+    .filter-icon-good {
+      color: #2ecc71;
+    }
+
+    .filter-icon-bad {
+      color: #e74c3c;
+    }
+
+    .recommend-content {
+      margin-top: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .recommend-column {
+      font-size: 12px;
+    }
+
+    .recommend-title {
+      font-size: 12px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .recommend-title span.icon {
+      font-size: 13px;
+    }
+
+    .recommend-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+
+    .recommend-list li {
+      margin-bottom: 3px;
+      opacity: 0.9;
+    }
+
+    .recommend-list li::before {
+      content: "•";
+      margin-right: 4px;
+      opacity: 0.8;
+      font-size: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .ritual-text {
+      margin-top: 8px;
+      grid-column: 1 / -1;
+      font-size: 12px;
+      line-height: 1.5;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(215, 221, 232, 0.4);
+      opacity: 0.95;
+    }
+
+    .disclaimer {
+      margin-top: 10px;
+      font-size: 11px;
+      opacity: 0.7;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-inner">
+      <div class="app-header">
+        <div class="title-block">
+          <h1 class="title">Мини лунный календарь</h1>
+          <p class="subtitle">Упрощённый расчёт лунного дня для практики и мягкого планирования ✨</p>
+        </div>
+        <div class="moon-icon">☾</div>
+      </div>
+
+      <!-- Блок выбора даты -->
+      <div class="card">
+        <div class="card-header-row">
+          <div class="card-header">Дата</div>
+        </div>
+        <div class="input-row">
+          <input type="date" id="dateInput" />
+          <button id="todayBtn">Сегодня</button>
+        </div>
+        <div id="selectedDateText" class="date-value" style="margin-top: 6px;"></div>
+      </div>
+
+      <!-- Блок с лунной информацией -->
+      <div class="card">
+        <div class="card-header-row">
+          <div class="card-header">Лунный день</div>
+          <div class="mode-toggle" id="modeToggle">
+            <button class="mode-btn active" data-mode="study">Учебный</button>
+            <button class="mode-btn" data-mode="practice">Практика</button>
+          </div>
+        </div>
+        <div class="lunar-main">
+          <div id="lunarDay" class="lunar-day">– лунный день</div>
+          <div id="lunarPhase" class="lunar-phase"></div>
+          <div id="lunarMeaning" class="lunar-note"></div>
+          <div class="tag">
+            <div class="tag-dot"></div>
+            <span id="technicalInfo">Цикл 1–30, расчёт условный, для мягкой ориентации, а не строгой астрологии.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Блок рекомендаций -->
+      <div class="card">
+        <div class="card-header-row">
+          <div class="card-header">Рекомендации дня</div>
+          <div class="filter-toggle" id="filterToggle">
+            <button class="filter-btn active" data-filter="all">
+              <span>Все</span>
+            </button>
+            <button class="filter-btn" data-filter="good">
+              <span class="filter-icon-good">✔</span><span>Рек.</span>
+            </button>
+            <button class="filter-btn" data-filter="bad">
+              <span class="filter-icon-bad">✖</span><span>Не рек.</span>
+            </button>
+          </div>
+        </div>
+        <div class="recommend-content">
+          <div class="recommend-column" id="goodColumn">
+            <div class="recommend-title">
+              <span class="icon filter-icon-good">✔</span>
+              <span>Рекомендуется</span>
+            </div>
+            <ul id="goodList" class="recommend-list"></ul>
+          </div>
+          <div class="recommend-column" id="badColumn">
+            <div class="recommend-title">
+              <span class="icon filter-icon-bad">✖</span>
+              <span>Не рекомендуется</span>
+            </div>
+            <ul id="badList" class="recommend-list"></ul>
+          </div>
+          <div id="ritualText" class="ritual-text"></div>
+        </div>
+      </div>
+
+      <p class="disclaimer">
+        ⚠ Это <b>упрощённый учебный лунный календарь</b>. Расчёт основан на среднем лунном цикле и одной опорной дате, возможна заметная погрешность. Ритуалы и рекомендации — мягкие идеи для атмосферных практик, не замена медицине и профессиональной астрологии.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const LUNAR_CYCLE = 29.530588853;
+    const BASE_NEW_MOON = new Date(Date.UTC(2024, 0, 11, 12, 0, 0));
+
+    const MODE_KEY = "lunar_mode_v1";
+    const FILTER_KEY = "lunar_filter_v1";
+
+    let currentDate = new Date();
+    let currentMode = "study";
+    let currentFilter = "all";
+
+    // Краткие значения лунных дней (учебный режим)
+    const LUNAR_MEANINGS = {
+      1:  "1 лунный день — время намерений и формулировки целей. Всё, о чём думаешь, задаёт вектор.",
+      2:  "2 лунный день — принятие и выбор. Важно слушать себя и выбирать то, что действительно откликается.",
+      3:  "3 лунный день — энергия пробуждается, хорошо действовать и защищать свои границы.",
+      4:  "4 лунный день — время структуры и опор. Подходит для планирования и работы с домом, родом.",
+      5:  "5 лунный день — трансформации и внутренние изменения. Полезно осознавать свои желания и страхи.",
+      6:  "6 лунный день — мягкий духовный день. Практики дыхания и медитации заходят особенно хорошо.",
+      7:  "7 лунный день — сила слова. Важно следить за речью и формулировать желания экологично.",
+      8:  "8 лунный день — обновление. Подходит для смены образа, привычек, внутренних установок.",
+      9:  "9 лунный день — день иллюзий и испытаний. Хорошо чистить пространство и отсекать лишнее.",
+      10: "10 лунный день — опора на семью, род и фундамент. Домашние дела и забота дают ресурс.",
+      11: "11 лунный день — мощный энергетический день, хорошо для смелых шагов и инициатив.",
+      12: "12 лунный день — милосердие, мягкость, доброта. Помощь другим возвращается внутренним теплом.",
+      13: "13 лунный день — пересборка. Работа с ошибками, переосмысление опыта, обновление циклов.",
+      14: "14 лунный день — подготовка к пику. Завершение дел и настройка на важные шаги.",
+      15: "15 лунный день — пик цикла, эмоции ярче. Важно сохранять баланс и осознанность.",
+      16: "16 лунный день — гармония и равновесие. Хорошо для отдыха и созерцания.",
+      17: "17 лунный день — творческий, игривый. Подходит для самовыражения и радости.",
+      18: "18 лунный день — день зеркала. Мир отражает твои состояния, полезно наблюдать за собой.",
+      19: "19 лунный день — кармический, требует честности с собой и другими.",
+      20: "20 лунный день — сила духа. Хорошо для долгосрочных решений и осознания пути.",
+      21: "21 лунный день — активность, движение вперёд, реализация задумок.",
+      22: "22 лунный день — знания и мудрость. Подходит для обучения и передачи опыта.",
+      23: "23 лунный день — трансформация. Важно направлять энергию в созидание.",
+      24: "24 лунный день — ресурсный, телесный. Подходит для заботы о теле и здоровье.",
+      25: "25 лунный день — интуиция, внутренние подсказки, внимательное отношение к снам.",
+      26: "26 лунный день — замедление. Лучше избегать суеты и лишних перегрузок.",
+      27: "27 лунный день — вдохновение и поток. Хорошо для творчества и духовных практик.",
+      28: "28 лунный день — очищение и подготовка к новому циклу.",
+      29: "29 лунный день — снижение энергии. Подходит для мягкого завершения и ухода вглубь.",
+      30: "30 лунный день — благодарность и подведение итогов перед новым циклом."
+    };
+
+    // Дополнительные подсказки для режима "Практика"
+    function getPracticeAdvice(day) {
+      if (day >= 1 && day <= 3) {
+        return " Практика: пропиши намерения на ближайший цикл, можно зажечь свечу и создать мягкую атмосферу. Для настроения подойдут лёгкие цитрусовые или хвойные ноты в аромадиффузоре (если комфортно и нет индивидуальных реакций).";
+      }
+      if (day >= 4 && day <= 7) {
+        return " Практика: распиши планы и структуру дел, выдели главное. Для концентрации можно использовать свежие ароматы (мята, розмарин) или просто хорошо проветрить пространство.";
+      }
+      if (day >= 8 && day <= 14) {
+        return " Практика: делай активные шаги к целям, назначай встречи, продвигай проекты. Атмосферу поддержат тёплые пряные акценты или любимый рабочий аромат.";
+      }
+      if (day === 15 || day === 16 || day === 17) {
+        return " Практика: удели внимание эмоциональному балансу и творчеству. Можно устроить красивый вечер, мягкий уход за собой, добавить нежные цветочные ноты (роза, нероли, жасмин) в уход или аромалампу.";
+      }
+      if (day >= 18 && day <= 22) {
+        return " Практика: наблюдай за повторяющимися ситуациями, освобождай место от лишнего. Хорошо подходят очищающие ритуалы для дома — проветривание, влажная уборка, лёгкие травяные или хвойные ароматы.";
+      }
+      if (day >= 23 && day <= 30) {
+        return " Практика: замедление, мягкий уход за собой, фиксация итогов. Подойдут успокаивающие ритуалы — тёплый душ, кремы и масла с комфортными для тебя ароматами (лаванда, ромашка, ваниль).";
+      }
+      return " Практика: выбери одну небольшую, но осознанную практику на сегодня — запись мыслей, дыхание или мягкий уход за собой.";
+    }
+
+    // Рекомендации «✔ / ✖»
+    function getRecommendations(day) {
+      const good = [];
+      const bad = [];
+
+      if (day === 1) {
+        good.push("Формулировать намерения и желания", "Мечтать и визуализировать желаемое");
+        bad.push("Говорить и думать о том, чего не хочешь", "Спешить с активными действиями");
+      } else if (day >= 2 && day <= 3) {
+        good.push("Слушать себя и тело", "Делать первые шаги к задуманному");
+        bad.push("Игнорировать внутренний отклик", "Брать на себя лишние обещания");
+      } else if (day >= 4 && day <= 7) {
+        good.push("Планировать дела и проекты", "Строить расписание и структуру");
+        bad.push("Жить в хаосе и без плана", "Начинать десятки дел одновременно");
+      } else if (day >= 8 && day <= 14) {
+        good.push("Активно продвигать идеи", "Назначать встречи и переговоры", "Завершать начатые дела");
+        bad.push("Тянуть время без действий", "Сомневаться и откладывать важное");
+      } else if (day === 15 || day === 16 || day === 17) {
+        good.push("Творчество и самовыражение", "Лёгкие праздники и общение по душе");
+        bad.push("Переедание, лишние эмоции", "Конфликты и драматизация");
+      } else if (day >= 18 && day <= 22) {
+        good.push("Чистить пространство и контакты", "Освобождаться от лишних обязательств");
+        bad.push("Завязываться в токсичных историях", "Пытаться всем понравиться");
+      } else if (day >= 23 && day <= 26) {
+        good.push("Замедляться и отдыхать", "Беречь ресурсы и тело");
+        bad.push("Перегружаться делами", "Игнорировать усталость");
+      } else if (day >= 27 && day <= 30) {
+        good.push("Подводить итоги цикла", "Благодарить за опыт", "Мягко завершать процессы");
+        bad.push("Запускать крупные новые проекты", "Застревать в самокритике");
+      } else {
+        good.push("Прислушиваться к себе", "Выбирать мягкие действия");
+        bad.push("Перегружать себя", "Игнорировать сигналы тела");
+      }
+
+      return { good, bad };
+    }
+
+    // Ритуал / масла на день
+    function getRitual(day) {
+      if (day >= 1 && day <= 3) {
+        return "Ритуал дня: создай тихое место, выпиши 3–5 главных намерений на цикл. Можно зажечь одну свечу и добавить пару капель любимого цитрусового или хвойного масла в аромадиффузор — просто для атмосферы и настроения.";
+      }
+      if (day >= 4 && day <= 7) {
+        return "Ритуал дня: выдели время на структурирование — блокнот, таблица, доска задач. Аромат свежести (мята, розмарин или эвкалипт) поможет включить фокус, если он тебе приятен и комфортен.";
+      }
+      if (day >= 8 && day <= 14) {
+        return "Ритуал дня: выбери одно действие, которое максимально продвигает тебя к цели, и сделай его в первую очередь. Можно поддержать себя тёплым напитком и лёгким рабочим ароматом — специй или цитрусов.";
+      }
+      if (day === 15 || day === 16 || day === 17) {
+        return "Ритуал дня: устрои небольшой личный праздник — красивая одежда, приятная музыка, творческое занятие. В атмосфере подойдут мягкие цветочные или пудровые ароматы, если они тебе нравятся.";
+      }
+      if (day >= 18 && day <= 22) {
+        return "Ритуал дня: сделай очищение пространства — проветривание, лёгкая уборка, возможно, окуривание травами или использование аромамасел с ощущением свежести и чистоты. Всё мягко и экологично для себя.";
+      }
+      if (day >= 23 && day <= 30) {
+        return "Ритуал дня: выбери спокойный вечер — душ или ванну, тёплый уход за телом, дневник благодарности. Лёгкие расслабляющие ароматы (лаванда, ромашка, ваниль) могут создать ощущение уюта, если комфортны лично тебе.";
+      }
+      return "Ритуал дня: выбери одну простую практику — запись мыслей, несколько минут тишины, приятный уход за собой — и сделай её с вниманием к своим ощущениям.";
+    }
+
+    function getLunarDay(date) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const diffMs = d.getTime() - BASE_NEW_MOON.getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+
+      let lunarAge = diffDays % LUNAR_CYCLE;
+      if (lunarAge < 0) lunarAge += LUNAR_CYCLE;
+
+      let day = Math.floor(lunarAge) + 1;
+      if (day > 30) {
+        day = ((day - 1) % 30) + 1;
+      }
+      return day;
+    }
+
+    function getLunarPhase(day) {
+      if (day === 1) return "Новолуние — начало нового лунного цикла, точка перезагрузки.";
+      if (day > 1 && day < 7) return "Растущая Луна — мягкий набор энергии, время роста и первых шагов.";
+      if (day === 7 || day === 8) return "Первая четверть — пора активных решений и выбора направления.";
+      if (day > 8 && day < 15) return "Растущая Луна — усиление процессов и проявление намерений.";
+      if (day === 15) return "Полнолуние — пик эмоций и проявленности, всё становится ярче.";
+      if (day > 15 && day < 22) return "Убывающая Луна — хорошо отпускать лишнее и завершать.";
+      if (day === 22 || day === 23) return "Последняя четверть — время пересмотра и коррекции курса.";
+      if (day > 23 && day < 29) return "Убывающая Луна — уход вглубь, снижение активности и больше тишины.";
+      if (day >= 29 || day === 30) return "Конец цикла — подготовка к новолунию, освобождение пространства.";
+      return "Лунная фаза в процессе развития.";
+    }
+
+    function formatDateRu(date) {
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = date.getFullYear();
+      return `${day}.${month}.${year}`;
+    }
+
+    const dateInput = document.getElementById("dateInput");
+    const todayBtn = document.getElementById("todayBtn");
+
+    const lunarDayEl = document.getElementById("lunarDay");
+    const lunarPhaseEl = document.getElementById("lunarPhase");
+    const lunarMeaningEl = document.getElementById("lunarMeaning");
+    const selectedDateTextEl = document.getElementById("selectedDateText");
+
+    const goodListEl = document.getElementById("goodList");
+    const badListEl = document.getElementById("badList");
+    const goodColumnEl = document.getElementById("goodColumn");
+    const badColumnEl = document.getElementById("badColumn");
+    const ritualTextEl = document.getElementById("ritualText");
+
+    const modeToggle = document.getElementById("modeToggle");
+    const modeButtons = modeToggle.querySelectorAll(".mode-btn");
+
+    const filterToggle = document.getElementById("filterToggle");
+    const filterButtons = filterToggle.querySelectorAll(".filter-btn");
+
+    function updateModeUI() {
+      modeButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === currentMode);
+      });
+      localStorage.setItem(MODE_KEY, currentMode);
+    }
+
+    function updateFilterUI() {
+      filterButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === currentFilter);
+      });
+
+      if (currentFilter === "all") {
+        goodColumnEl.classList.remove("hidden");
+        badColumnEl.classList.remove("hidden");
+      } else if (currentFilter === "good") {
+        goodColumnEl.classList.remove("hidden");
+        badColumnEl.classList.add("hidden");
+      } else if (currentFilter === "bad") {
+        goodColumnEl.classList.add("hidden");
+        badColumnEl.classList.remove("hidden");
+      }
+      localStorage.setItem(FILTER_KEY, currentFilter);
+    }
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        if (mode !== currentMode) {
+          currentMode = mode;
+          updateModeUI();
+          updateLunarInfoForDate(currentDate);
+        }
+      });
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filter = btn.dataset.filter;
+        if (filter !== currentFilter) {
+          currentFilter = filter;
+          updateFilterUI();
+        }
+      });
+    });
+
+    function updateLunarInfoForDate(date) {
+      currentDate = date;
+      const lunarDay = getLunarDay(date);
+      const phaseText = getLunarPhase(lunarDay);
+      const baseMeaning = LUNAR_MEANINGS[lunarDay] ||
+        "Лунный день со своей особой энергетикой. Прислушайся к себе и своим ощущениям.";
+      const extra = getPracticeAdvice(lunarDay);
+
+      selectedDateTextEl.textContent = "Выбранная дата: " + formatDateRu(date);
+      lunarDayEl.textContent = lunarDay + " лунный день";
+      lunarPhaseEl.textContent = phaseText;
+
+      if (currentMode === "study") {
+        lunarMeaningEl.textContent = baseMeaning;
+      } else {
+        lunarMeaningEl.textContent = baseMeaning + extra;
+      }
+
+      updateRecommendations(lunarDay);
+    }
+
+    function updateRecommendations(lunarDay) {
+      const { good, bad } = getRecommendations(lunarDay);
+      goodListEl.innerHTML = "";
+      badListEl.innerHTML = "";
+
+      good.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        goodListEl.appendChild(li);
+      });
+
+      bad.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        badListEl.appendChild(li);
+      });
+
+      ritualTextEl.textContent = getRitual(lunarDay);
+    }
+
+    function setToday() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+      updateLunarInfoForDate(today);
+    }
+
+    dateInput.addEventListener("change", () => {
+      if (!dateInput.value) return;
+      const [year, month, day] = dateInput.value.split("-").map(Number);
+      const d = new Date(year, month - 1, day);
+      updateLunarInfoForDate(d);
+    });
+
+    todayBtn.addEventListener("click", () => {
+      setToday();
+    });
+
+    // Загрузка сохранённого режима и фильтра
+    (function init() {
+      const savedMode = localStorage.getItem(MODE_KEY);
+      if (savedMode === "study" || savedMode === "practice") {
+        currentMode = savedMode;
+      }
+      updateModeUI();
+
+      const savedFilter = localStorage.getItem(FILTER_KEY);
+      if (savedFilter === "all" || savedFilter === "good" || savedFilter === "bad") {
+        currentFilter = savedFilter;
+      }
+      updateFilterUI();
+
+      setToday();
+    })();
+  </script>
+</body>
+</html>
